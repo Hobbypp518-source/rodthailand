@@ -20,10 +20,10 @@ function onMove(e) {
   prev = q; pa = a; pt = t;
 }
 export const stopGyro = () => { removeEventListener('deviceorientation', onMove); gyro.on = gyro.live = false; prev = null; };
-// ต้องเรียกจากการแตะของผู้เล่น เพราะ iPhone จะถามอนุญาต คืนค่า 'ok' | 'denied' | 'none'
+// ต้องเรียกจากการแตะของผู้เล่น เพราะ iPhone จะถามอนุญาต คืนค่า 'ok' | 'denied' | 'tap' | 'none'
 export async function startGyro(f) {
   cb = f; if (!('DeviceOrientationEvent' in window)) return 'none';
-  if (typeof DeviceOrientationEvent.requestPermission === 'function') { try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { gyro.denied = true; return 'denied'; } } catch { return 'denied'; } }
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') { try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { gyro.denied = true; return 'denied'; } } catch { return 'tap'; } } // tap: iPhone ไม่นับว่าเป็นการแตะ ให้แตะปุ่มอีกครั้ง
   gyro.denied = false; if (!gyro.on) { addEventListener('deviceorientation', onMove); gyro.on = true; } prev = null;
   for (let i = 0; i < 15 && !gyro.live; i++) await new Promise(r => setTimeout(r, 100)); if (gyro.live) return 'ok'; stopGyro(); return 'none';
 }
