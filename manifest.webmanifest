@@ -1,0 +1,25 @@
+{
+  "name": "รอดไทยแลนด์",
+  "short_name": "รอดไทยแลนด์",
+  "description": "เกมเอาตัวรอดจากซอมบี้ 3 มิติแบบเปิดโลก เล่นฟรีในเบราว์เซอร์ทั้งคอมและมือถือ 8 ประเทศ 96 เมือง",
+  "lang": "th",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#14211f",
+  "theme_color": "#14211f",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
