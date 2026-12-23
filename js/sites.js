@@ -12,6 +12,7 @@ const dq = (x, z, a, b, c, d, col, in_ = .7) => B('flat', x, z).quad(a, b, c, d,
 const area = (l, x0, z0, x1, z1, y, c) => { const S = 40, nx = Math.ceil((x1 - x0) / S), nz = Math.ceil((z1 - z0) / S), w = (x1 - x0) / nx, d = (z1 - z0) / nz; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) kit.flatQ(l, x0 + i * w, z0 + j * d, x0 + (i + 1) * w, z0 + (j + 1) * d, y, l === 0 ? tint(c, (i + j) & 1 ? 1 : .97) : c); };
 const ground = () => CL.snow ? { road: 0x6e747a, slab: 0xd4dade, line: 0xf0c040 } : CL.desert ? { road: 0x70685c, slab: 0xc0ae90, line: 0xf4f0e0 } : { road: 0x4c5054, slab: 0xa4a49c, line: 0xf4f2e8 };
 
+export const GATE = [105, -13.5];
 // ---------- ยานพาหนะประกอบฉาก ----------
 // f = 1 หัวไป +x, -1 หัวไป -x
 function airliner(x, y, z, f, c, wreck) {
@@ -67,6 +68,8 @@ export function airport(p) {
     bld({ x, z: z + 45, y: y + .05, w: 56, d: 20, fl: 2, type: 'mart', sign: 'สนามบิน', name: 'อาคารผู้โดยสาร', wall: 0xd8e0e4, trim: 0x3a6a8a, open: 1, doorK: 'metal' }); B('flat', x, z + 58).box(x, y + 4, z + 58, 50, .3, 6, c1); for (let i = -3; i < 4; i++) bx(x + i * 8, y, z + 60.4, .4, 4, .4, 0x9aa0a4, 'prop');
     for (const [a, e, t, n] of [[-20, 47, 'home', 'กระเป๋าเดินทางตกค้าง'], [-8, 41, 'mart', 'ตู้ขายของ'], [6, 48, 'home', 'กระเป๋าเดินทางตกค้าง'], [18, 41, 'office', 'เคาน์เตอร์เช็กอิน'], [-30, 26, 'home', 'รถเข็นสัมภาระ'], [34, 25, 'gold', 'ลังสินค้าปลอดภาษี']]) kit.crateAt(x + a, y + (e > 34 ? .2 : 0), z + e, t, n, 4);
     for (const [a, f, c] of [[-84, 1, c1], [-34, 1, c2], [22, -1, c1]]) { airliner(x + a, y, z - 18, f, c); steps(x + a + f * 9, y, z - 18, 1); } airliner(x + 78, y, z - 90, 1, c2, 1); smallPlane(x - 112, y, z + 54, 0xd8b030); smallPlane(x - 112, y, z + 96, 0xc04a3a);
+    // เที่ยวบินพิเศษไปประเทศอื่น (จุดขึ้นเครื่องอยู่ที่ GATE)
+    airliner(x + 96, y, z - 22, 1, 0xef5536); steps(x + 105, y, z - 22, 1); area(2, x + 101.5, z - 16.6, x + 108.5, z - 10.4, y + .06, 0xef5536); area(2, x + 102.2, z - 15.9, x + 107.8, z - 11.1, y + .08, 0xf5eeda); for (const a of [-3.6, 3.6]) for (const e of [-3.2, 3.2]) { bx(x + 105 + a, y, z - 13.5 + e, .16, 1, .16, DK); B('glow', x + 105, z - 13).box(x + 105 + a, y + 1.1, z - 13.5 + e, .28, .28, .28, 0xffd566); }
     hangar(x - 112, y, z + 52, 26, 22, 1, 0x8a98a0); hangar(x - 112, y, z + 94, 26, 22, 1, 0x9a8a78); area(1, x - 60, z + 72, x + 134, z + 80, y + .03, g.road); area(1, x - 90, z + 100, x + 134, z + 132, y + .03, g.road); for (let i = -8; i < 13; i++) kit.flatQ(2, x + i * 9 - .12, z + 102, x + i * 9 + .12, z + 112, y + .06, g.line);
     bus(x - 18, y, z + 76, 0xe0a030, 1); bus(x + 26, y, z + 77, 0x3a7ab0, 1); for (let i = 0; i < 9; i++) spots.wreck.push([x - 58 + i * 18 + rr(-1, 1), z + 107, rr(-.1, .1), i % 5]); spots.car.push([x - 6, z + 122, 1.57, 0], [x + 40, z + 122, 1.57, 5], [x + 92, z + 20, 0, 1]);
   } else { // ฐานบิน
