@@ -38,7 +38,7 @@ export function cleanSave(s) {
   if (obj(s.team)) r.team = { p: arr(s.team.p).filter(obj).slice(0, 10).map(m => ({ look: num(m.look, 1, 0, 11) | 0, name: typeof m.name === 'string' ? m.name.slice(0, 30) : 'เพื่อน', skin: typeof m.skin === 'string' ? m.skin : null, gun: item(m.gun) && ['gun', 'melee'].includes(I[m.gun].cat) ? m.gun : 'm4', hp: num(m.hp, 260, 1, 260) })), q: arr(s.team.q).filter(k => k === 'dog' || k === 'cat').slice(0, 4) };
   return r;
 }
-export function cleanOpt(o) { if (!obj(o)) return null; const r = {}, R = { q: [0, 2], sens: [.3, 2.5], vol: [0, 1], diff: [0, 2], fp: [0, 1], bs: [.8, 1.25] }; for (const k in R) if (typeof o[k] === 'number' && isFinite(o[k])) r[k] = num(o[k], 0, ...R[k]); if (typeof o.noAs === 'boolean') r.noAs = o.noAs; return r; }
+export function cleanOpt(o) { if (!obj(o)) return null; const r = {}, R = { q: [0, 2], sens: [.3, 2.5], vol: [0, 1], diff: [0, 2], fp: [0, 1], bs: [.8, 1.25], gy: [0, 2], gs: [.3, 3] }; for (const k in R) if (typeof o[k] === 'number' && isFinite(o[k])) r[k] = num(o[k], 0, ...R[k]); if (typeof o.noAs === 'boolean') r.noAs = o.noAs; return r; }
 export function read(text) {
   if (text.length > 8e6) throw Error('ไฟล์ใหญ่เกินไป'); let d; try { d = JSON.parse(text.trim().replace(/^\uFEFF/, '')); } catch { throw Error('อ่านไม่ได้ ข้อความอาจคัดลอกมาไม่ครบ'); }
   if (obj(d) && d.v === 2 && d.p) d = { [KS]: d }; if (!obj(d) || !has(d, KS) && !has(d, KO)) throw Error('ไม่ใช่เซฟของเกมนี้');

@@ -8,14 +8,14 @@ import { initFx, upFx } from './fx.js';
 import { initSound, snd, loop, setVol, vol } from './sound.js';
 import { initVehicles, upVehicles, addVehicle } from './vehicles.js';
 import { upAI, initCamps, camps, squads, spawnSquad, addZed, addBandit } from './ai.js';
-import { initPlayer, upPlayer, respawn, equip, reload, quickHeal, lookBy, inp, st, view, useItem, toggleNV, toStart } from './player.js';
+import { initPlayer, upPlayer, respawn, equip, reload, quickHeal, lookBy, turnBy, inp, st, view, useItem, toggleNV, toStart } from './player.js';
 import { bld, commit, upgrade, dismantle, claim, upBuild, savePieces, loadPieces, place } from './build.js';
 import { upHud, openPanel, closeAll, takeAll, quest, dlgKey } from './hud.js';
 import { initTeam, saveTeam, upPals, team, pets, gather, setOrder, addPal } from './pals.js';
 import { upBosses, spawnBoss, cur as bossCur, state as bossState } from './boss.js';
 import { drawIcons } from './arms.js';
 import { support, groundH, overlap } from './phys.js';
-import { paint } from './icons.js'; import { pack, read, cleanOpt } from './saves.js'; import { BP } from './data.js';
+import { paint } from './icons.js'; import { pack, read, cleanOpt } from './saves.js'; import { gyro, startGyro, stopGyro, resetGyro } from './gyro.js'; import { BP } from './data.js';
 const $ = i => document.getElementById(i), KEY = 'rodthai-save-2', OLD = 'rodthai-save-1', OPT = 'rodthai-opt'; const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, del: k => { try { localStorage.removeItem(k); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches; const opt = Object.assign({ q: touch ? 0 : 2, sens: 1, vol: .7, diff: 1, fp: 0 }, store.get(OPT) || {}); G.E = E; G.time = 0; G.sens = opt.sens; vol.v = opt.vol; G.fp = !!opt.fp; G.touch = touch; G.noAssist = !!opt.noAs;
 let ren, scene, cam, started = false, px = 1, acc = 0, frames = 0, slowN = 0, worlds = {};
@@ -104,6 +104,17 @@ $('close').onclick = closeAll; $('cont').onclick = () => { const s = getSave(); 
 const setUI = () => { $('set').hidden = false; $('s-q').value = opt.q; $('s-s').value = opt.sens; $('s-v').value = opt.vol; $('s-a').checked = !opt.noAs; $('as').hidden = $('bsl').hidden = $('s-b').hidden = !touch; $('s-b').value = opt.bs || 1; };
 // เกมที่เปิดในแอป Claude มีช่อง "ถาม Claude" ลอยทับกลางล่างของจอ จึงยกช่องอาวุธและเมนูให้พ้น (ปิดได้ในตั้งค่า)
 const dodge = () => { const on = touch && (opt.cl ?? self !== top); document.body.classList.toggle('emb', !!on); $('s-c').checked = !!on; }; dodge(); $('s-c').onchange = e => { opt.cl = e.target.checked; store.set(OPT, opt); dodge(); }; $('cll').hidden = !touch || self === top; document.querySelectorAll('.cl').forEach(e => e.hidden = self === top);
+// ---------- ไจโร ----------
+const gyMove = (y, p) => { if (!started || G.paused || G.ui || G.player.dead || document.hidden || !opt.gy || opt.gy === 1 && !inp.aim) return; const k = opt.gs || 1; turnBy(y * k, p * k); };
+const GN = ['ปิดไจโรแล้ว', 'ไจโร: เฉพาะตอนกดเล็ง', 'ไจโร: เปิดตลอด']; let gyBusy = 0; const gyShow = () => { $('s-g').value = opt.gy || 0; $('s-gs').value = opt.gs || 1; $('t-gyro').classList.toggle('lit', !!opt.gy && gyro.on); };
+async function setGyro(m, quiet) {
+  if (gyBusy) return; gyBusy = 1; let t = GN[m], bad = 0; if (m) { const r = gyro.on ? 'ok' : await startGyro(gyMove); if (r !== 'ok') { bad = 1; t = self !== top ? 'หน้านี้ใช้ไจโรไม่ได้ ให้เปิดลิงก์เว็บของเกมใน Safari หรือ Chrome' : r === 'denied' ? 'ยังไม่ได้อนุญาตไจโร ปิดเกมแล้วเปิดใหม่ จากนั้นกดอนุญาต' : 'เครื่องหรือเบราว์เซอร์นี้ไม่ส่งค่าไจโร'; if (!quiet) m = 0; } } else stopGyro();
+  gyBusy = 0; opt.gy = m; store.set(OPT, opt); gyShow(); $('gy-m').textContent = quiet && !bad ? '' : t; if (started && (!quiet || bad)) G.msg(t, bad ? 'bad' : 'good');
+}
+$('gyl').hidden = !touch; $('t-gyro').hidden = !touch; $('s-g').onchange = e => setGyro(+e.target.value); $('s-gs').oninput = e => { opt.gs = +e.target.value; store.set(OPT, opt); }; $('t-gyro').onclick = () => setGyro(((opt.gy || 0) + 1) % 3); gyShow();
+// iPhone ให้ขออนุญาตได้เฉพาะตอนแตะ และต้องขอใหม่ทุกครั้งที่เปิดเกม จึงเปิดไจโรที่ตั้งไว้ในการแตะครั้งแรก
+if (touch && opt.gy) document.addEventListener('click', e => { if (!e.target.closest('#t-gyro,#s-g,#gyl') && !gyro.on) setGyro(opt.gy, 1); }, { once: true });
+document.addEventListener('visibilitychange', resetGyro);
 const btnSize = () => document.body.style.setProperty('--k', opt.bs || 1); btnSize(); $('s-b').oninput = e => { opt.bs = +e.target.value; store.set(OPT, opt); btnSize(); }; $('ios-x').onclick = () => { $('ios').hidden = true; };
 const DE = document.documentElement, canFull = document.fullscreenEnabled || document.webkitFullscreenEnabled;
 const full = async () => { if (!canFull) { $('ios').hidden = false; return; } try { if (document.fullscreenElement || document.webkitFullscreenElement) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { await (DE.requestFullscreen || DE.webkitRequestFullscreen).call(DE, { navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape').catch(() => { }); } } catch { } }; for (const i of ['mfull', 'pfull']) { $(i).hidden = !canFull && !(touch && !navigator.standalone); $(i).onclick = full; } $('s-a').onchange = e => { opt.noAs = !e.target.checked; G.noAssist = opt.noAs; store.set(OPT, opt); }; $('rot').hidden = !touch; $('pset').onclick = $('mset').onclick = setUI; $('s-x').onclick = () => { $('set').hidden = true; }; $('s-s').oninput = e => { opt.sens = G.sens = +e.target.value; store.set(OPT, opt); }; $('s-v').oninput = e => { opt.vol = +e.target.value; setVol(opt.vol); store.set(OPT, opt); }; $('s-q').onchange = e => { opt.q = +e.target.value; store.set(OPT, opt); $('s-n').hidden = false; }; $('s-r').onclick = () => { save(); location.reload(); }; addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (started && !G.paused && !G.ui) pause(1); } });

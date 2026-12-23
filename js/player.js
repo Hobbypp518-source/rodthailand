@@ -75,6 +75,8 @@ function throwIt(id) { if (id === 'mine') { const x = P.pos.x + Math.sin(cy), z 
 const mines = G.mines = [];
 // ---------- อัปเดต ----------
 let lt = 0, dripT = 0, hz = 0; const NONE = new Set(['stash']);
+// หันกล้องด้วยไจโร (เรเดียน): ซูมมากหันช้าลงตามส่วน
+export function turnBy(y, p) { const k = fov / 68; cy += y * k; cp = clamp(cp + p * k, -1.35, 1.2); idleLook = 0; }
 export function lookBy(dx, dy) { const k = fov / 68 * .0024 * (G.sens || 1); cy -= dx * k; cp = clamp(cp - dy * k, -1.35, 1.2); idleLook = 0; }
 export function upPlayer(dt) {
   const v = G.car, ctl = !G.paused && !P.dead && !G.ui; cd -= dt; idleLook += dt; thr = Math.max(0, thr - dt * 3); spread = damp(spread, 0, 5, dt); fireT -= dt; P.hit = Math.max(0, (P.hit || 0) - dt * 4); if (!ctl) { inp.fire = inp.aim = false; }
