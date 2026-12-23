@@ -20,10 +20,16 @@ function onMove(e) {
   prev = q; pa = a; pt = t;
 }
 export const stopGyro = () => { removeEventListener('deviceorientation', onMove); gyro.on = gyro.live = false; prev = null; };
-// ต้องเรียกจากการแตะของผู้เล่น เพราะ iPhone จะถามอนุญาต คืนค่า 'ok' | 'denied' | 'tap' | 'none'
-export async function startGyro(f) {
-  cb = f; if (!('DeviceOrientationEvent' in window)) return 'none';
-  if (typeof DeviceOrientationEvent.requestPermission === 'function') { try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { gyro.denied = true; return 'denied'; } } catch { return 'tap'; } } // tap: iPhone ไม่นับว่าเป็นการแตะ ให้แตะปุ่มอีกครั้ง
-  gyro.denied = false; if (!gyro.on) { addEventListener('deviceorientation', onMove); gyro.on = true; } prev = null;
-  for (let i = 0; i < 15 && !gyro.live; i++) await new Promise(r => setTimeout(r, 100)); if (gyro.live) return 'ok'; stopGyro(); return 'none';
+// ต้องเรียกจากการแตะของผู้เล่นโดยตรง เพราะ iPhone จะถามอนุญาต คืนค่า 'ok' | 'denied' | 'tap' | 'wait' | 'none'
+// ไม่รอคำตอบไม่มีกำหนด: iPhone บางครั้งไม่ตอบและไม่ถามเลย จึงคืน 'wait' แล้วให้แตะใหม่ได้ (สลับวิธีขอทุกครั้ง)
+let tries = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
+export async function startGyro(f, limit = 20000) {
+  cb = f; gyro.why = ''; const W = window, L = [W.DeviceOrientationEvent, W.DeviceMotionEvent].filter(E => E && typeof E.requestPermission === 'function'), E = L.length ? L[tries++ % L.length] : null; let ans = null;
+  if (E) { try { E.requestPermission().then(v => { ans = v; }, e => { ans = 'tap'; gyro.why = e && e.name || 'error'; }); } catch (e) { ans = 'tap'; gyro.why = e.name; } } else if (!W.DeviceOrientationEvent) { gyro.why = 'no-api'; return 'none'; }
+  removeEventListener('deviceorientation', onMove); addEventListener('deviceorientation', onMove); gyro.live = false; prev = null; const me = tries, t0 = performance.now(); let g0 = E ? 0 : t0;
+  for (;;) {
+    await nap(80); if (gyro.live) { gyro.on = true; gyro.denied = false; return 'ok'; } if (me !== tries) return 'old'; const t = performance.now();
+    if (ans === 'granted') { g0 = g0 || t; } else if (ans) { stopGyro(); gyro.denied = ans !== 'tap'; gyro.why = gyro.why || ans; return ans === 'tap' ? 'tap' : 'denied'; }
+    if (g0 && t - g0 > 2500) { stopGyro(); gyro.why = 'no-data'; return 'none'; } if (!g0 && t - t0 > limit) { stopGyro(); gyro.why = 'no-answer'; return 'wait'; }
+  }
 }
