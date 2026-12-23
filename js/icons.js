@@ -1,0 +1,12 @@
+// ไอคอนเส้น 24×24 วาดเองทั้งชุด ใช้กับปุ่มและ HUD: ใส่ data-ic="ชื่อ" ใน HTML แล้วเรียก paint()
+export const IC = {
+  bag: 'M6 9h12l1 11H5zM9 9V6a3 3 0 0 1 6 0v3M9 14h6', build: 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500', pause: 'M8 5v14M16 5v14', team: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-4 2-6 5-6s5 2 5 6M16.500 11a2.500 2.500 0 1 0 0-5M16 14c3 0 5 2 5 6', flag: 'M6 21V4h12l-3 4 3 4H6',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', nv: 'M3 9h18v5a4 4 0 0 1-8 0 1 1 0 0 0-2 0 4 4 0 0 1-8 0zM6 9V6h12v3', lamp: 'M3 9h9l4-3v12l-4-3H3zM20 7v2M20 15v2M19 12h3', heal: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z', reload: 'M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5',
+  crouch: 'M12 4v11M7 10l5 5 5-5M5 20h14', jump: 'M12 16V5M7 10l5-5 5 5M5 20h14', use: 'M8 13V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2 7-5.500 7S6.500 18 5 14.500a1.500 1.500 0 0 1 2.700-1.200', aim: 'M12 2v6M12 16v6M2 12h6M16 12h6M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', fire: 'M9 21h6v-9c0-4-1.500-7-3-9-1.500 2-3 5-3 9zM9 16h6',
+  heart: 'M12 20S4 14.500 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.500-8 11-8 11z', bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', food: 'M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 21V3c-2 1-3 4-3 9h3', water: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+  map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', skin: 'M8 4l4 2 4-2 5 4-3 4-2-1v9H8v-9l-2 1-3-4z', quest: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3', help: 'M8 9a4 4 0 1 1 5.500 3.700c-1 .5-1.500 1.300-1.500 2.300M12 19v.2', craft: 'M15 4a5 5 0 0 0-4.500 7L4 17.500 6.500 20 13 13.500A5 5 0 0 0 20 9l-3 2-3-2 1-3z',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  play: 'M7 4l13 8-13 8z', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2 2M16.400 16.400l2 2M5.600 18.400l2-2M16.400 7.600l2-2', full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', home: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', close: 'M6 6l12 12M18 6L6 18', coin: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v8M9.500 10h4a1.500 1.500 0 0 1 0 4h-4'
+};
+export const svg = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k] || ''}"/></svg>`;
+export const paint = (root = document) => root.querySelectorAll('[data-ic]').forEach(e => { if (e.dataset.on === e.dataset.ic) return; e.dataset.on = e.dataset.ic; const o = e.querySelector(':scope>.ic'); o && o.remove(); e.insertAdjacentHTML('afterbegin', svg(e.dataset.ic)); });
